@@ -14,6 +14,7 @@ import { toast } from '@/lib/store/toast.store';
 import { API_URL } from '@/lib/config';
 import type { AudioAsset } from '@/types';
 import MultiChipSelect from '@/components/ui/MultiChipSelect';
+import PromptSoundGenerator from './PromptSoundGenerator';
 
 // ─── Constants ────────────────────────────────────────────
 
@@ -46,7 +47,7 @@ const WITHDRAWAL_STATUS: Record<string, { label: string; cls: string }> = {
 
 // ─── Tab types ────────────────────────────────────────────
 
-type StudioTab = 'sounds' | 'earnings' | 'analytics';
+type StudioTab = 'sounds' | 'earnings' | 'analytics' | 'generator';
 type AssetKind = 'sfx' | 'music';
 
 // ─── Main Studio Page ─────────────────────────────────────
@@ -150,6 +151,26 @@ export default function StudioPage() {
     categorySlug: '',
     ...(kind === 'sfx' ? clearMusicFields : {}),
   });
+
+  const handleUseGeneratedFile = (file: File, title: string, description: string) => {
+    setSelectedFile(file);
+    setFormState({
+      title,
+      assetKind: 'sfx',
+      categorySlug: '',
+      description: description.slice(0, 2000),
+      price: '0',
+      accessLevel: 'FREE',
+      licenseType: 'personal',
+      tags: '',
+      genres: '',
+      mood: '',
+    });
+    setUploadError(null);
+    setUploadSuccess(false);
+    setActiveTab('sounds');
+    setShowModal(true);
+  };
 
   if (!isAuthenticated || !user) return null;
 
@@ -460,6 +481,7 @@ export default function StudioPage() {
       {/* ── Tab navigation ── */}
       <div className="sticky top-0 z-10 -mx-8 mb-5 flex items-center gap-1 overflow-x-auto border-b border-[#1a1b2e] bg-base/95 px-8 backdrop-blur scrollbar-none">
         {([
+          { id: 'generator', label: 'AI Generator', icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3L12 3Z"/></svg> },
           { id: 'sounds', label: `Sounds${sounds.length ? ` (${sounds.length})` : ''}`, icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg> },
           { id: 'earnings', label: 'Earnings', icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg> },
           { id: 'analytics', label: 'Analytics', icon: <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> },
@@ -482,6 +504,10 @@ export default function StudioPage() {
       {/* ══════════════════════════════════════════════════ */}
       {/* ── Tab: Sounds ── */}
       {/* ══════════════════════════════════════════════════ */}
+      {activeTab === 'generator' && (
+        <PromptSoundGenerator onUseGeneratedFile={handleUseGeneratedFile} />
+      )}
+
       {activeTab === 'sounds' && (
         <>
 

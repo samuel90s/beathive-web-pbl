@@ -1,6 +1,7 @@
 /** @type {import('next').NextConfig} */
 
 const isProd = process.env.NODE_ENV === 'production';
+const audioldmApiUrl = (process.env.NEXT_PUBLIC_AUDIOLDM_API_URL || 'http://localhost:5000').replace(/\/$/, '');
 
 // ── Security Headers ──────────────────────────────────────────────────────────
 const securityHeaders = [
@@ -34,9 +35,9 @@ const securityHeaders = [
       // Gambar: izinkan data URLs, blob, dan semua HTTPS (untuk CDN/avatar)
       "img-src 'self' data: blob: https:",
       // Audio/video: izinkan backend lokal dan CDN
-      `media-src 'self' blob: http://localhost:3000 ${process.env.NEXT_PUBLIC_API_URL || ''}`,
+      `media-src 'self' blob: http://localhost:3000 ${process.env.NEXT_PUBLIC_API_URL || ''} ${audioldmApiUrl}`,
       // API requests: izinkan backend
-      `connect-src 'self' http://localhost:3000 http://localhost:3001 ${process.env.NEXT_PUBLIC_API_URL || ''} https://api.midtrans.com https://api.sandbox.midtrans.com https://app.midtrans.com https://app.sandbox.midtrans.com https://*.midtrans.com`,
+      `connect-src 'self' http://localhost:3000 http://localhost:3001 ${process.env.NEXT_PUBLIC_API_URL || ''} ${audioldmApiUrl} https://api.midtrans.com https://api.sandbox.midtrans.com https://app.midtrans.com https://app.sandbox.midtrans.com https://*.midtrans.com`,
       // Midtrans Snap memakai iframe/modal untuk pilihan pembayaran
       "frame-src 'self' https://app.midtrans.com https://app.sandbox.midtrans.com https://*.midtrans.com",
       "child-src 'self' https://app.midtrans.com https://app.sandbox.midtrans.com https://*.midtrans.com",
@@ -88,6 +89,8 @@ const nextConfig = {
   env: {
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
     NEXT_PUBLIC_MIDTRANS_CLIENT_KEY: process.env.NEXT_PUBLIC_MIDTRANS_CLIENT_KEY,
+    NEXT_PUBLIC_AUDIOLDM_API_URL: process.env.NEXT_PUBLIC_AUDIOLDM_API_URL,
+    NEXT_PUBLIC_AUDIOLDM_API_KEY: process.env.NEXT_PUBLIC_AUDIOLDM_API_KEY,
     NEXT_PUBLIC_MIDTRANS_IS_PRODUCTION: process.env.NEXT_PUBLIC_MIDTRANS_IS_PRODUCTION,
   },
 };
